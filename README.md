@@ -80,7 +80,7 @@ Please visit my curated ➡️ **[Blue Team & SOC Analyst Showcase](https://gith
 </td>
     <td width="50%" valign="top">
 
-###  [Log Analysis](./3.log-analysis/README.md)
+###  [Log Analysis](/3.log-analysis/README.md)
 
 *Focus:* Sysmon, PowerShell & Entra ID
 

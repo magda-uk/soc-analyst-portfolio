@@ -10,7 +10,7 @@ The investigations are categorised by the primary log source:
 
 *   [**/entra-id**](/3.log-analysis/entra-id/EntraID-Impossible-Travel.md) 
     *   Analysis of Cloud Identity telemetry, focusing on Entra ID SigninLogs and AuditLogs to detect impossible travel, MFA anomalies, and compromised credentials.
-*   [**/sysmon**](/3.log-analysis/sysmon/sysmon-overview.md) 
+*   [**/sysmon**](/3.log-analysis/sysmon/README.md) 
     *   Endpoint visibility using Sysmon. Contains analyses of unauthorised memory access to LSASS (ID 10), process creation (ID 1), process injection (ID 8), registry modifications (ID 13), and DNS queries (ID 22).
 *   [**/powershell**](/3.log-analysis/powershell/event4104-powershell-scriptblock-analysis.md) 
     *   Analysis of native PowerShell logs, specifically focusing on Script Block Logging (Event ID 4104) to review suspicious and obfuscated script executions.

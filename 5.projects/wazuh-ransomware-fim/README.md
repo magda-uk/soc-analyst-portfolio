@@ -8,18 +8,18 @@
 ## ◾ Overview
 This project documents a custom detection engineering laboratory focused on **File Integrity Monitoring (FIM)** and ransomware behaviour analysis. 
 
-Instead of testing against empty directories, this lab leverages **Software & Data Engineering** principles to simulate a realistic corporate logistics endpoint. Python scripts are used to dynamically generate Perpetual Inventory (PI) and Good Faith Receiving (GFR) datasets. 
+Instead of testing against empty directories, this lab leverages **Software & Data Engineering** principles to simulate a realistic corporate logistics endpoint. Python scripts dynamically generate Perpetual Inventory (PI) and Good Faith Receiving (GFR) datasets using exclusive file creation (`mode='x'`) and initialize a `.fim_lab_target` safety marker. 
 
-A secondary Python script then emulates a ransomware encryption event, triggering mass file modification telemetry which is subsequently triaged within the Wazuh SIEM.
+A secondary Python script then performs a **non-destructive ransomware emulation** using reversible Base64 encoding (preserving original files while creating `.locked` copies and dropping a ransom note), triggering mass file activity telemetry which is subsequently triaged within the Wazuh SIEM.
 
 ## ◾ Lab Architecture & Tools
 
-* **Data Generation (Python):** 
+* **Data Generation (`generate_inventory.py`):** 
 
-    Automated creation of realistic `.csv` and `.xlsx` logistics reports to populate the target directory (`C:\Logistics_Data\`).
-* **Threat Emulation (Python):** 
+    Automated creation of realistic `.csv` logistics reports to populate the target directory (`C:\Logistics_Data\`) using exclusive file creation to prevent overwriting existing data, alongside the `.fim_lab_target` safety marker.
+* **Threat Emulation (`ransomware_emulator.py`):** 
 
-    A custom script designed to iterate through the target directory, alter file contents, append a `.locked` extension, and drop a ransom note.
+   A safe, non-destructive script with strict target-directory validation (blocking root/home paths and requiring `.fim_lab_target`) that writes Base64-encoded `.locked` copies while keeping original files intact and drops a simulated ransom note.
 * **Detection Sensor (Wazuh `syscheck`):** 
 
     The Wazuh agent configured to monitor the logistics directory for real-time file creation, modification, and deletion.
@@ -29,28 +29,24 @@ A secondary Python script then emulates a ransomware encryption event, triggerin
 
 ## ◾ Detection Capabilities & MITRE ATT&CK Mapping
 
-This investigation focuses on identifying the cryptographic and destructive phases of a ransomware lifecycle:
-* **T1486 (Data Encrypted for Impact):** 
+This investigation focuses on identifying the impact phase of a ransomware lifecycle:
+- **T1486 (Data Encrypted for Impact):**  
+  Rapid creation of anomalous `.locked` file extensions and mass file-system activity characteristic of ransomware extortion.
 
-    Mass file extension changes and content modification.
-* **T1485 (Data Destruction):** 
 
-    Deletion of original system files following encryption.
-* **T1490 (Inhibit System Recovery):** 
-
-    Modifying critical operational data (simulated PI records).
 
 ## ◾ Investigation Phases
 
 1. **Data Engineering & Sensor Setup:** 
 
-    Generating the logistics environment and configuring the Wazuh `ossec.conf` file to protect business-critical assets.
+    Generating the logistics environment with `generate_inventory.py` (including the `.fim_lab_target` marker) and configuring the Wazuh `ossec.conf` file to monitor business-critical assets.
+
 
     ![Simulated Perpetual Inventory and GFR datasets ready for monitoring](./images/csv-files.png)
 
 2. **Execution & Emulation:** 
 
-    Running the Python encryption payload to detonate the localized attack.
+    Running the non-destructive Python emulator (`ransomware_emulator.py`) against the validated target directory to generate Base64-encoded `.locked` copies and trigger FIM telemetry.
 
     ![Ransomware execution encrypting files to .locked](./images/locked-files.png)
 
@@ -83,12 +79,14 @@ This execution speed is the primary indicator of automated activity characterist
 
     Triggers simultaneously due to the appearance of new files featuring the malicious `.locked` extension.
 
+     **Note:** In real-world ransomware attacks, all three rules (550, 553, and 554) fire simultaneously. The hardened, non-destructive emulator in this lab preserves original files and primarily triggers Rule ID 554.
+
 ### 2. Log Triage & IoC Extraction (Micro Analysis)
 Expanding the critical logs reveals the exact nature of the compromise. 
 
 The telemetry explicitly captures the malicious modifications against specific logistics files. 
 
-[![Wazuh log details showing compromised syscheck.path and rule description](./images/triage.png)]
+![Wazuh log details showing compromised syscheck.path and rule description](./images/triage.png)
 
 Amidst the volume of modifications, a specific file creation event (Rule 554) breaks from standard inventory nomenclature:
 *   **File Path:** `C:\Logistics_Data\URGENT_RESTORE_DATA.txt`
@@ -98,10 +96,7 @@ Amidst the volume of modifications, a specific file creation event (Rule 554) br
 ### 3. MITRE ATT&CK Tactical Mapping
 *   **T1486 (Data Encrypted for Impact):** 
 
-    Evidenced by the mass change of extensions to `.locked` and the destructive alteration of the data.
-*   **T1485 (Data Destruction):** 
-
-    Resulting in the immediate loss of access to operational data, paralysing stock visibility within the WMS.
+    Evidenced by the mass creation of `.locked` files and the deployment of an extortion note targeting operational logistics data.
 
 ### 4. Containment & Incident Response (IR) Actions
 1.  **Network Isolation (Containment):** 

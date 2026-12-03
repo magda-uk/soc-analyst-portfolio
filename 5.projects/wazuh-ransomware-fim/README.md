@@ -16,7 +16,7 @@ A secondary Python script then performs a **non-destructive ransomware emulation
 
 * **Data Generation (`generate_inventory.py`):** 
 
-    Automated creation of realistic `.csv` logistics reports to populate the target directory (`C:\Logistics_Data\`) using exclusive file creation to prevent overwriting existing data, alongside the `.fim_lab_target` safety marker.
+    Automated creation of realistic `.csv` and `.xlsx` logistics reports to populate the target directory (`C:\Logistics_Data\`) using exclusive file creation to prevent overwriting existing data, alongside the `.fim_lab_target` safety marker.
 * **Threat Emulation (`ransomware_emulator.py`):** 
 
    A safe, non-destructive script with strict target-directory validation (blocking root/home paths and requiring `.fim_lab_target`) that writes Base64-encoded `.locked` copies while keeping original files intact and drops a simulated ransom note.
@@ -27,11 +27,7 @@ A secondary Python script then performs a **non-destructive ransomware emulation
 
     Centralised logging and alert correlation.
 
-## ◾ Detection Capabilities & MITRE ATT&CK Mapping
 
-This investigation focuses on identifying the impact phase of a ransomware lifecycle:
-- **T1486 (Data Encrypted for Impact):**  
-  Rapid creation of anomalous `.locked` file extensions and mass file-system activity characteristic of ransomware extortion.
 
 
 
@@ -79,7 +75,7 @@ This execution speed is the primary indicator of automated activity characterist
 
     Triggers simultaneously due to the appearance of new files featuring the malicious `.locked` extension.
 
-     **Note:** In real-world ransomware attacks, all three rules (550, 553, and 554) fire simultaneously. The hardened, non-destructive emulator in this lab preserves original files and primarily triggers Rule ID 554.
+**Note:** In real-world ransomware attacks, all three rules (550, 553, and 554) fire simultaneously. The hardened, non-destructive emulator in this lab preserves original files and primarily triggers Rule ID 554.
 
 ### 2. Log Triage & IoC Extraction (Micro Analysis)
 Expanding the critical logs reveals the exact nature of the compromise. 
@@ -94,9 +90,15 @@ Amidst the volume of modifications, a specific file creation event (Rule 554) br
 *   This artefact confirms the nature of the incident, operating as a classic Indicator of Compromise (IoC) for an extortion campaign.
 
 ### 3. MITRE ATT&CK Tactical Mapping
-*   **T1486 (Data Encrypted for Impact):** 
 
-    Evidenced by the mass creation of `.locked` files and the deployment of an extortion note targeting operational logistics data.
+#### TA0002 - Execution
+- **T1059.006 (Command and Scripting Interpreter: Python):** Execution of the custom Python emulation script (`ransomware_emulator.py`) to automate file-system activity.
+
+#### TA0007 - Discovery
+- **T1083 (File and Directory Discovery):** Programmatic traversal of the target logistics directory (`C:\Logistics_Data\`) using `os.walk()` to enumerate operational `.csv` files.
+
+#### TA0040 - Impact
+- **T1486 (Data Encrypted for Impact):** Mass creation of `.locked` copies and deployment of a simulated ransom note (`URGENT_RESTORE_DATA.txt`) targeting operational logistics data.
 
 ### 4. Containment & Incident Response (IR) Actions
 1.  **Network Isolation (Containment):** 

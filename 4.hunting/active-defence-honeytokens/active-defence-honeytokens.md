@@ -1,5 +1,6 @@
 # Security Event Analysis
-# Active Defence & Cyber Deception (Honeytokens)
+# Active Defence & Cyber Deception (Honeytokens) 
+![MITRE ATT&CK](https://img.shields.io/badge/MITRE_ATT%26CK-TA0009_Collection-ff66b3?style=for-the-badge)
 
 ## 🔻Summary
 Traditional Security Operations often rely on reactive detection mechanisms, which can suffer from high false-positive rates and alert fatigue. This case study explores a proactive **Active Defence** approach using cyber deception, specifically the deployment of a *Honeytoken*. 
@@ -28,7 +29,7 @@ To simulate an attractive target for an adversary or a malicious insider, a Web 
 
 **Analysis:**
 
-Upon accessing the decoy URL contained within the text file, a hidden web bug (a tracking pixel) embedded within the file structure executed a DNS/HTTP request to the Canarytoken server, immediately generating a high-priority alert.
+Upon visiting the decoy URL contained within the text file, the attacker's browser or HTTP client triggered a DNS/HTTP request to the Canarytoken server, immediately generating a high-priority alert.
 
 *   **Telemetry Captured:** The alert instantly provided critical triage information, including the source IP address, the timestamp of the interaction, and user-agent details.
 
@@ -37,8 +38,14 @@ Upon accessing the decoy URL contained within the text file, a hidden web bug (a
 ---
 
 ## 🔻MITRE ATT&CK & D3FEND Mapping
+
+### TA0009 - Collection
 *   **ATT&CK - [T1005](https://attack.mitre.org/techniques/T1005/) Data from Local System:** The decoy detects adversaries attempting to collect sensitive data from local endpoints.
+
+### TA0007 - Discovery
 *   **ATT&CK - [T1083](https://attack.mitre.org/techniques/T1083/) File and Directory Discovery:** Detects automated scripts or manual enumeration of local files.
+
+### Defensive Countermeasure (MITRE D3FEND)
 *   **D3FEND - [D3-DO](https://d3fend.mitre.org/technique/d3f:DecoyObject/) Decoy Object:** The employment of a deceptive digital object to elicit adversary interaction.
 
 ---

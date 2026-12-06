@@ -10,7 +10,7 @@ In this case, the activity is legitimate and expected.
 
 ---
 
-## 📸 Evidence Screenshot (EVENT15)
+## 📸 Evidence Screenshot (EVENT 15)
 
 ![EVENT15](/3.log-analysis/sysmon/id15-image-load/EVENT15.png)
 

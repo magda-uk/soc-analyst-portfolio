@@ -70,4 +70,13 @@ In benign scenarios, PowerShell may generate temporary files during module loadi
 > However, the event remains valuable because malicious activity looks almost identical.
 
 
+##
+
+
+> **Author:** Magda Dominguez  
+> **Focus:** Blue Team Operations | SOC Investigations | Logistics-to-SOC Analytical Mindset  
+> 
+> [![LinkedIn](https://img.shields.io/badge/Connect-LinkedIn-0A66C2?style=flat-square&logo=linkedin&logoColor=white&labelColor=111827)](https://www.linkedin.com/in/magda-d-infosec) [![GitHub](https://img.shields.io/badge/Portfolio-GitHub-1A1B27?style=flat-square&logo=github&logoColor=white&labelColor=111827)](https://github.com/magda-uk)
+
+
 

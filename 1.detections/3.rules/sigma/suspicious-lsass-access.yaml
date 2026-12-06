@@ -1,25 +1,29 @@
-name: Suspicious LSASS Access
-severity: High
-status: Enabled
-description: Detects suspicious access to LSASS memory, often used for credential dumping.
-tactics:
-  - CredentialAccess
-techniques:
-  - T1003
-query: |
-  DeviceProcessEvents
-  | where GrantedAccess has_any ("0x40", "0x1000", "0x1FFFFF")
-  | where FileName =~ "lsass.exe"
-  | project Timestamp, DeviceName, InitiatingProcessFileName, GrantedAccess
-entityMappings:
-  - entityType: Host
-    fieldMappings:
-      - identifier: HostName
-        columnName: DeviceName
-  - entityType: Process
-    fieldMappings:
-      - identifier: ProcessName
-        columnName: InitiatingProcessFileName
-alertDetailsOverride:
-  alertDisplayName: "Suspicious LSASS Access Detected"
-  alertDescription: "Process accessed LSASS memory with high privileges, indicating potential credential dumping."
+title: Suspicious LSASS Memory Access (Sysmon Event ID 10)
+id: 9b2f4e1a-7c3d-4a8e-9f12-3a6b8c4d5e10
+status: experimental
+description: Detects suspicious memory read access to lsass.exe using high-risk GrantedAccess masks commonly associated with credential dumping tools such as Mimikatz.
+author: Magda Dominguez
+date: 2026-12-06
+references:
+  - https://attack.mitre.org/techniques/T1003/001/
+tags:
+  - attack.credential_access
+  - attack.t1003.001
+logsource:
+  category: process_access
+  product: windows
+detection:
+  selection:
+    TargetImage|endswith: '\lsass.exe'
+    GrantedAccess|contains:
+      - '0x1010'
+      - '0x1410'
+      - '0x1438'
+      - '0x143a'
+      - '0x1FFFFF'
+  filter_system:
+    SourceImage|startswith: 'C:\Windows\System32\'
+  condition: selection and not filter_system
+falsepositives:
+  - Legitimate antivirus, EDR, or Windows system processes accessing LSASS
+level: high

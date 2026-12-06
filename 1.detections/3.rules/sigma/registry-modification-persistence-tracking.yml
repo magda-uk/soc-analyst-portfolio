@@ -1,17 +1,20 @@
 title: Suspicious Run Key Modification (Startup Persistence)
-id: 7f2c9e3a-1112-runkey
+id: 7f2c9e3a-4b1d-4e8a-9c3f-1a2b3c4d5e6f
 status: experimental
-description: Detects modification of Run/RunOnce registry keys commonly abused for persistence.
+description: Detects modification of Run/RunOnce registry keys commonly abused for startup persistence.
 author: Magda Dominguez
-date: 2026/09/10
+date: 2026-09-10
+modified: 2026-12-06
 references:
-  - https://attack.mitre.org/techniques/T1112/
+  - https://attack.mitre.org/techniques/T1547/001/
+tags:
+  - attack.persistence
+  - attack.t1547.001
 logsource:
+  category: registry_set
   product: windows
-  category: registry_event
 detection:
   selection:
-    EventID: 13
     TargetObject|contains:
       - '\Software\Microsoft\Windows\CurrentVersion\Run'
       - '\Software\Microsoft\Windows\CurrentVersion\RunOnce'
@@ -24,6 +27,3 @@ falsepositives:
   - Legitimate software installers
   - OEM telemetry
 level: medium
-tags:
-  - attack.persistence
-  - attack.t1112

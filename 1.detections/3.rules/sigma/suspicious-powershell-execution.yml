@@ -1,26 +1,35 @@
 title: Suspicious PowerShell Execution
-id: sigma-template-001
-description: Detects potentially malicious PowerShell activity indicative of execution or reconnaissance.
+id: 4a8d2c1e-9f3b-47a6-8e12-5c7d9b0a3f4e
 status: experimental
+description: Detects potentially malicious PowerShell activity indicative of obfuscated execution or remote payload retrieval.
 author: Magda Dominguez
-date: 2026/08/23
+date: 2026-08-23
+modified: 2026-12-06
 references:
   - https://attack.mitre.org/techniques/T1059/001/
+tags:
+  - attack.execution
+  - attack.t1059.001
 logsource:
+  category: process_creation
   product: windows
-  service: sysmon
 detection:
-  selection:
-    EventID: 1
-    Image|endswith: '\powershell.exe'
+  selection_img:
+    Image|endswith:
+      - '\powershell.exe'
+      - '\pwsh.exe'
+  selection_cli:
     CommandLine|contains:
       - '-enc'
+      - '-EncodedCommand'
       - 'Invoke-WebRequest'
+      - 'DownloadString'
       - 'IEX'
-  condition: selection
+      - 'FromBase64String'
+  condition: selection_img and selection_cli
 fields:
   - CommandLine
   - ParentImage
 falsepositives:
-  - Administrative scripts
+  - Legitimate administrative scripts and deployment tools
 level: medium

@@ -1,7 +1,22 @@
-SysmonEvent
+// -------------------------------------------------------------------------
+// Rule Name: Suspicious Registry Run Key Persistence (Sysmon Event ID 13)
+// Platform: Microsoft Sentinel (Sysmon Parser)
+// MITRE: T1547.001 — Boot or Logon Autostart Execution: Registry Run Keys
+// Author: Magda Dominguez
+// -------------------------------------------------------------------------
+
+SysmonEvent // (Adjust table name/parser to your SIEM schema, e.g. Event)
 | where EventID == 13
-| where TargetObject has @"\Software\Microsoft\Windows\CurrentVersion\Run"
-    or TargetObject has @"\Software\Microsoft\Windows\CurrentVersion\RunOnce"
+| where TargetObject has_any (
+    @"\Software\Microsoft\Windows\CurrentVersion\Run",
+    @"\Software\Microsoft\Windows\CurrentVersion\RunOnce"
+)
 | extend RegistryValue = tostring(Details)
-| where RegistryValue has ".exe" or RegistryValue has ".dll" or RegistryValue has ".bat" or RegistryValue has ".ps1"
-| project TimeGenerated, Computer, Image, TargetObject, RegistryValue
+// Detect executables, scripts, LOLBins, or user-writable staging paths
+| where RegistryValue has_any (
+    ".exe", ".dll", ".bat", ".ps1", ".vbs", ".js", ".hta",
+    "powershell", "cmd", "wscript", "cscript", "mshta", "rundll32",
+    @"\Users\Public\", @"\AppData\", @"\Temp\"
+)
+| project TimeGenerated, Computer, User, Image, TargetObject, RegistryValue
+| sort by TimeGenerated desc

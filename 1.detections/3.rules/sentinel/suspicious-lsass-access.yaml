@@ -1,0 +1,27 @@
+name: Suspicious LSASS Memory Access (Sysmon Event ID 10)
+severity: High
+status: Enabled
+description: Detects suspicious memory read access to lsass.exe using high-risk GrantedAccess masks commonly associated with credential dumping tools like Mimikatz.
+tactics:
+  - CredentialAccess
+relevantTechniques:
+  - T1003.001
+query: |
+  SysmonEvent // (Adjust table name/parser to your SIEM schema, e.g. Event)
+  | where EventID == 10
+  | where TargetImage endswith @"\lsass.exe"
+  | where GrantedAccess in~ ("0x1010", "0x1410", "0x1438", "0x143a", "0x1FFFFF")
+  | where not (SourceImage startswith @"C:\Windows\System32\")
+  | project TimeGenerated, Computer, SourceImage, TargetImage, GrantedAccess, CallTrace
+entityMappings:
+  - entityType: Host
+    fieldMappings:
+      - identifier: HostName
+        columnName: Computer
+  - entityType: Process
+    fieldMappings:
+      - identifier: CommandLine
+        columnName: SourceImage
+alertDetailsOverride:
+  alertDisplayName: "Suspicious LSASS Access Detected"
+  alertDescription: "Process accessed LSASS memory with high-risk privileges, indicating potential credential dumping (T1003.001)."

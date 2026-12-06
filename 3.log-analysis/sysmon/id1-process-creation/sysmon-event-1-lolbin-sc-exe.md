@@ -49,13 +49,13 @@ In detection rules targeting `sc.exe` abuse, filtering should focus on verb prof
 
 Sysmon XML Tuning / Exclusion Rule
 ```xml
-<Rule groupRelation="and">
-  <ProcessCreate onmatch="exclude">
-    <ParentImage condition="image">C:\Program Files (x86)\Lenovo\VantageService\</ParentImage>
-    <Image condition="image">C:\Windows\System32\sc.exe</Image>
+<ProcessCreate onmatch="exclude">
+  <Rule groupRelation="and">
+    <ParentImage condition="begin with">C:\Program Files (x86)\Lenovo\VantageService\</ParentImage>
+    <Image condition="is">C:\Windows\System32\sc.exe</Image>
     <CommandLine condition="contains">start LenovoSensorFusion</CommandLine>
-  </ProcessCreate>
-</Rule>
+  </Rule>
+</ProcessCreate>
 ```
 
 

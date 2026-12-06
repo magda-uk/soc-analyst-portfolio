@@ -33,7 +33,7 @@ This folder contains deployable detection queries and rule definitions mapped fr
 | :--- | :--- | :--- | :--- |
 | [**Suspicious LSASS Memory Access**](sigma/suspicious-lsass-access.yaml) | Sigma YAML | Sysmon Event ID 10 | `T1003.001` |
 | [**Suspicious PowerShell Execution**](sigma/suspicious-powershell-execution.yml) | Sigma YAML | Process Creation / ScriptBlock | `T1059.001` |
-| [**Registry Modification: Run Key Persistence**](sigma/registry-modification-persistence-tracking.yml) | Sigma YAML | Sysmon Event ID 13 | `T1547.001` |
+| [**Registry Modification: Run Key Persistence**](sigma/registry-modification-persistence-tracking.yml) | Sigma YAML | [Sysmon Event ID 13](/3.log-analysis/sysmon/id13-registry-modification/multi-event-analysis.md) | `T1547.001` |
 
 ---
 

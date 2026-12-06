@@ -1,50 +1,37 @@
-// Suspicious CreateRemoteThread Injection
-// MITRE: T1055.001 — Thread Execution / CreateRemoteThread
+// Suspicious CreateRemoteThread Injection (Sysmon Event ID 8)
+// MITRE: T1055.001 — Process Injection: Dynamic-link Library Injection / CreateRemoteThread
 // Author: Magda Dominguez
 
-DeviceEvents
-| where ActionType == "CreateRemoteThread"
-| extend SourceImage = tostring(AdditionalFields.SourceImage),
-         TargetImage = tostring(AdditionalFields.TargetImage),
-         StartFunction = tostring(AdditionalFields.StartFunction),
-         StartModule = tostring(AdditionalFields.StartModule),
-         SourceUser = tostring(AdditionalFields.SourceUser),
-         TargetUser = tostring(AdditionalFields.TargetUser)
-         
-// Exclude known legitimate system debugging behaviour
-| where SourceImage !in (
+SysmonEvent // (Adjust table name to your SIEM schema, e.g. Event)
+| where EventID == 8
+// Exclude legitimate OS debugging ONLY when paired with expected debug StartFunction
+| where not (
+    SourceImage in~ (
         @"C:\Windows\System32\WerFault.exe",
         @"C:\Windows\System32\wermgr.exe",
-        @"C:\Windows\System32\vsjitdebugger.exe",
-        @"C:\Program Files\WindowsApps\MicrosoftCorporationII.WinAppRuntime.Singleton_*"
+        @"C:\Windows\System32\vsjitdebugger.exe"
     )
-
-// Exclude antivirus and EDR remote thread operations
-| where SourceImage !startswith @"C:\Program Files\Windows Defender"
-| where SourceImage !startswith @"C:\Program Files\Microsoft Security Client"
-| where SourceImage !startswith @"C:\Program Files\CrowdStrike"
-| where SourceImage !startswith @"C:\Program Files\SentinelOne"
-
-// Suspicious targets: high‑value processes
-| where TargetImage in (
-        @"C:\Windows\System32\lsass.exe",
-        @"C:\Windows\System32\winlogon.exe",
-        @"C:\Windows\System32\services.exe",
-        @"C:\Windows\System32\svchost.exe",
-        @"C:\Windows\explorer.exe"
-    )
-
-// Suspicious StartFunction (non‑debugging)
-| where StartFunction !in (
+    and StartFunction in~ (
         "RtlpQueryProcessDebugInformationRemote",
         "DbgUiRemoteBreakin"
     )
-
-// Privilege escalation indicator
-| where SourceUser != TargetUser
-
-// Output fields
-| project Timestamp, SourceImage, TargetImage, StartModule, StartFunction,
-          AdditionalFields.NewThreadId, SourceUser, TargetUser, DeviceName
-
-
+)
+// Exclude known WinAppRuntime & AV/EDR paths (startswith handles wildcards safely)
+| where not (SourceImage startswith @"C:\Program Files\WindowsApps\MicrosoftCorporationII.WinAppRuntime.Singleton_")
+| where not (SourceImage startswith @"C:\Program Files\Windows Defender\")
+| where not (SourceImage startswith @"C:\Program Files\Microsoft Security Client\")
+| where not (SourceImage startswith @"C:\Program Files\CrowdStrike\")
+| where not (SourceImage startswith @"C:\Program Files\SentinelOne\")
+// Focus on high-value target processes (case-insensitive)
+| where TargetImage in~ (
+    @"C:\Windows\System32\lsass.exe",
+    @"C:\Windows\System32\winlogon.exe",
+    @"C:\Windows\System32\services.exe",
+    @"C:\Windows\System32\svchost.exe",
+    @"C:\Windows\explorer.exe"
+)
+// Enrich instead of filtering out same-user injection
+| extend IsCrossUserInjection = (SourceUser != TargetUser)
+| project TimeGenerated, Computer, SourceImage, TargetImage, StartModule, StartFunction,
+          NewThreadId, SourceUser, TargetUser, IsCrossUserInjection
+| sort by TimeGenerated desc

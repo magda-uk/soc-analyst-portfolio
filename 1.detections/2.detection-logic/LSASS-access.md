@@ -37,11 +37,11 @@ Attackers frequently attempt to read LSASS memory before performing a full dump.
   * LOLBins abused for access (`rundll32.exe`, `regsvr32.exe`)
 
 ### ☑️ Benign Access Examples
-These should be excluded or tuned:
-* `WerFault.exe` (Windows Error Reporting)
-* EDR/AV agents
-* Debuggers (WinDbg, Visual Studio)
-* System processes (`svchost.exe`, `taskmgr.exe`)
+These generate legitimate noise and require **scoped tuning** (never blind process-name exclusions, as tools like `taskmgr.exe` can be abused to dump LSASS):
+- `WerFault.exe` (Windows Error Reporting) - scope by signature and expected `GrantedAccess`
+- EDR/AV agents - scope by verified binary path and signature
+- Debuggers (WinDbg, Visual Studio) - scope to authorized developer hosts
+- System processes (`svchost.exe`, `taskmgr.exe`) - filter only low-risk query flags (e.g., `0x1000` / `0x1400`), never `PROCESS_VM_READ` (`0x0010`)
 
 ## ↘️ Validation Steps
 To validate this detection safely:
@@ -96,7 +96,7 @@ To validate this detection safely:
 
 ## ↘️ Practical Application
 
-To see how this detection logic is applied in a real-world scenario, please review my hands-on log analysis exercise for encoded PowerShell execution:
+To see how this detection logic is applied in a real-world scenario, please review my hands-on log analysis exercise for LSASS memory access:
 
 🆕 [**Log Analysis Practice: LSASS access**](/3.log-analysis/sysmon/id10-lsass-access/evtx-mimikatz-lsass-access.md#1-executive-summary)
 
